@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Lead Generator — Get Leads Without Ads</title>
+  <meta name="description" content="AI Lead Generator — Help small business owners get more leads without paying for ads. Easy to use: plug your product, collect email leads, and publish to social media." />
+  <style>
+    :root{--bg:#f7f9fc;--card:#fff;--accent:#064a8a;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#0f172a}
+    .container{max-width:920px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{background:linear-gradient(135deg,#0ea5e9,#064a8a);color:#fff;padding:10px 14px;border-radius:10px;font-weight:700}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:8px 0 24px;color:var(--muted)}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(6,74,138,0.06);}
+    form{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    @media (max-width:820px){form{grid-template-columns:1fr}}
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type=text], input[type=email], textarea{width:100%;padding:10px;border:1px solid #e6edf3;border-radius:8px;font-size:14px}
+    textarea{min-height:120px;resize:vertical}
+    .right{display:flex;flex-direction:column;gap:12px}
+    .btn{background:var(--accent);color:#fff;padding:10px 12px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .mutebtn{background:#eef2ff;color:var(--accent);padding:10px;border-radius:10px;border:0;cursor:pointer}
+    .share-preview{border:1px dashed #e6edf3;padding:12px;border-radius:8px;background:#fbfdff}
+    .small{font-size:13px;color:var(--muted)}
+    .result{margin-top:12px}
+    .embed{background:#0b1220;color:#fff;padding:10px;border-radius:8px;font-family:monospace;font-size:13px;overflow:auto}
+    footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+    .socials{display:flex;gap:8px}
+    .socials button{padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
+    .instructions{font-size:13px;color:var(--muted);margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">Ai&nbsp;Lead</div>
+      <div>
+        <h1>Ai Lead Generator</h1>
+        <p class="lead">I help small business owners get more leads without paying for ads. Plug in your product, collect emails, and publish anywhere.</p>
+      </div>
+    </header>
+
+    <div class="card" style="margin-top:18px;">
+      <form id="leadForm" onsubmit="event.preventDefault();generateShare();">
+        <div>
+          <label for="business">Your Business Name</label>
+          <input id="business" type="text" placeholder="e.g., Maria's Bakeshop" required />
+
+          <label for="product" style="margin-top:12px">Product / Offer Title</label>
+          <input id="product" type="text" placeholder="e.g., Handmade Chocolate Box" required />
+
+          <label for="desc" style="margin-top:12px">Short Description</label>
+          <textarea id="desc" placeholder="Describe the product in 1-2 lines..." required></textarea>
+
+          <label for="price" style="margin-top:12px">Price (optional)</label>
+          <input id="price" type="text" placeholder="e.g., ₱499" />
+
+          <label for="image" style="margin-top:12px">Image URL (optional)</label>
+          <input id="image" type="text" placeholder="Direct image URL (helps preview)" />
+
+          <label for="email" style="margin-top:12px">Collect leads to this Email</label>
+          <input id="email" type="email" placeholder="your@email.com" required />
+
+          <p class="small" style="margin-top:10px">Tip: For automatic form delivery replace the FORM_ENDPOINT in the code with your Formspree or similar endpoint. If you prefer manual, the form will open an email draft.</p>
+        </div>
+
+        <aside class="right">
+          <div class="share-preview" id="preview">
+            <strong id="pTitle">Your product card will appear here</strong>
+            <div id="pDesc" class="small" style="margin-top:8px">Add product title & description to preview.</div>
+            <div id="pImageWrap" style="margin-top:8px"></div>
+            <div id="pPrice" style="margin-top:8px;font-weight:700"></div>
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="generateShare()" type="button">Generate Share Card</button>
+            <button class="mutebtn" onclick="resetForm()" type="button">Reset</button>
+          </div>
+
+          <div class="result" id="resultArea" style="display:none">
+            <label class="small">Share link</label>
+            <input id="shareLink" readonly style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6edf3;font-size:13px" />
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="mutebtn" onclick="copyLink()" type="button">Copy link</button>
+              <button class="mutebtn" onclick="copyEmbed()" type="button">Copy embed</button>
+            </div>
+
+            <div style="margin-top:10px">
+              <label class="small">Embed code</label>
+              <div class="embed" id="embedCode" contenteditable="false" style="min-height:52px">&lt;!-- your embed will appear here --&gt;</div>
+            </div>
+
+            <div style="margin-top:10px">
+              <div class="small">Quick share:</div>
+              <div class="socials" style="margin-top:6px">
+                <button onclick="shareFacebook()" title="Share on Facebook">Facebook</button>
+                <button onclick="shareWhatsApp()" title="Share on WhatsApp">WhatsApp</button>
+                <button onclick="shareTwitter()" title="Share on X (Twitter)">X</button>
+              </div>
+            </div>
+
+            <div class="instructions">
+              <strong>How to publish:</strong>
+              <ol style="padding-left:18px;margin:6px 0">
+                <li>Create a new GitHub repo named <code>YOURNAME.github.io</code> or any repo and enable Pages.</li>
+                <li>Upload this file as <code>index.html</code> and publish — your site will be live.\li>
+                <li>Replace <code>FORM_ENDPOINT</code> in the JS with your Formspree/Email API for automated delivery.</li>
+              </ol>
+            </div>
+          </div>
+
+        </aside>
+      </form>
+    </div>
+
+    <footer>
+      <div class="small">Built for people who want leads without ads. Professional • Easy • Shareable</div>
+    </footer>
+  </div>
+
+  <script>
+    // NOTE: For automatic submissions replace FORM_ENDPOINT with your Formspree endpoint.
+    const FORM_ENDPOINT = '';
+
+    function resetForm(){
+      document.getElementById('leadForm').reset();
+      document.getElementById('preview').querySelector('#pTitle').textContent = 'Your product card will appear here';
+      document.getElementById('preview').querySelector('#pDesc').textContent = 'Add product title & description to preview.';
+      document.getElementById('pImageWrap').innerHTML = '';
+      document.getElementById('pPrice').textContent = '';
+      document.getElementById('resultArea').style.display = 'none';
+    }
+
+    function generateShare(){
+      const business = document.getElementById('business').value.trim() || 'My Business';
+      const product = document.getElementById('product').value.trim();
+      const desc = document.getElementById('desc').value.trim();
+      const price = document.getElementById('price').value.trim();
+      const image = document.getElementById('image').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      if(!product || !desc || !email){
+        alert('Please fill product, description and email');
+        return;
+      }
+
+      // update preview
+      document.getElementById('pTitle').textContent = product + ' — ' + business;
+      document.getElementById('pDesc').textContent = desc;
+      document.getElementById('pPrice').textContent = price ? price : '';
+      if(image){
+        document.getElementById('pImageWrap').innerHTML = '<img src="'+escapeHtml(image)+'" alt="product" style="width:100%;border-radius:8px;max-height:200px;object-fit:cover">';
+      } else {
+        document.getElementById('pImageWrap').innerHTML = '';
+      }
+
+      // generate a shareable link (data URL) – simple approach for static hosting
+      const payload = {
+        business,product,desc,price,image,email
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const shareLink = location.origin + location.pathname + '#lead='+encoded;
+
+      document.getElementById('shareLink').value = shareLink;
+
+      // embed code: small iframe that loads the same page and passes payload
+      const embed = `<iframe src="${shareLink}" style="border:0;width:420px;height:280px;border-radius:8px" scrolling="no"></iframe>`;
+      document.getElementById('embedCode').textContent = embed;
+
+      document.getElementById('resultArea').style.display = 'block';
+
+      // If FORM_ENDPOINT is set, auto-send a JSON to it (user must replace with real endpoint)
+      if(FORM_ENDPOINT){
+        fetch(FORM_ENDPOINT,{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        }).catch(e=>console.warn('Auto-send failed. Please replace FORM_ENDPOINT with a valid one.'));
+      }
+    }
+
+    function copyLink(){
+      const lk = document.getElementById('shareLink');
+      lk.select();navigator.clipboard.writeText(lk.value).then(()=>alert('Link copied'));
+    }
+    function copyEmbed(){
+      const e = document.getElementById('embedCode');
+      navigator.clipboard.writeText(e.textContent).then(()=>alert('Embed code copied'));
+    }
+
+    function shareFacebook(){
+      const u = encodeURIComponent(document.getElementById('shareLink').value||location.href);
+      window.open('https://www.facebook.com/sharer/sharer.php?u='+u,'_blank');
+    }
+    function shareWhatsApp(){
+      const u = encodeURIComponent(document.getElementById('shareLink').value||location.href);
+      const text = encodeURIComponent(document.getElementById('product').value + ' — ' + (document.getElementById('desc').value||'')) + '%0A' + u;
+      window.open('https://wa.me/?text='+text,'_blank');
+    }
+    function shareTwitter(){
+      const u = encodeURIComponent(document.getElementById('shareLink').value||location.href);
+      const text = encodeURIComponent(document.getElementById('product').value + ' — ' + (document.getElementById('desc').value||''));
+      window.open('https://twitter.com/intent/tweet?url='+u+'&text='+text,'_blank');
+    }
+
+    // on load: if there's a hash payload, prefill form and show preview
+    (function(){
+      try{
+        if(location.hash && location.hash.indexOf('#lead=')===0){
+          const enc = location.hash.replace('#lead=','');
+          const json = JSON.parse(decodeURIComponent(escape(atob(enc))));
+          document.getElementById('business').value = json.business||'';
+          document.getElementById('product').value = json.product||'';
+          document.getElementById('desc').value = json.desc||'';
+          document.getElementById('price').value = json.price||'';
+          document.getElementById('image').value = json.image||'';
+          document.getElementById('email').value = json.email||'';
+          generateShare();
+        }
+      }catch(e){console.warn('No payload')}
+    })();
+
+    function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  </script>
+</body>
+</html>
